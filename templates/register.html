@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Register – Dance Verse{% endblock %}
+{% block content %}
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="logo-d">Dance</span><span class="logo-v">Verse</span>
+    </div>
+    <h1 class="auth-title">Join Dance Verse 🎉</h1>
+    <p class="auth-sub">Create your free account and start dancing</p>
+
+    <form method="POST" class="auth-form">
+      <div class="form-group">
+        <label><i class="fas fa-user"></i> Full Name</label>
+        <input type="text" name="name" placeholder="Your full name" required class="form-input"/>
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-envelope"></i> Email Address</label>
+        <input type="email" name="email" placeholder="you@example.com" required class="form-input"/>
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-phone"></i> Mobile Number</label>
+        <input type="tel" name="phone" placeholder="10-digit mobile number" class="form-input"
+               pattern="[0-9]{10}" maxlength="10"/>
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-lock"></i> Password</label>
+        <div class="pw-wrap">
+          <input type="password" name="password" id="pw" placeholder="Min. 6 characters"
+                 required minlength="6" class="form-input"/>
+          <button type="button" class="pw-eye" onclick="togglePw()">
+            <i class="fas fa-eye" id="eye-icon"></i>
+          </button>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="pw-strength" id="pw-strength"></div>
+      </div>
+      <button type="submit" class="btn-auth">Create Account →</button>
+    </form>
+
+    <p class="auth-switch">
+      Already have an account? <a href="{{ url_for('login') }}">Login</a>
+    </p>
+  </div>
+
+  <!-- Decorative side -->
+  <div class="auth-deco">
+    <div class="deco-circle dc1"></div>
+    <div class="deco-circle dc2"></div>
+    <div class="deco-sil">🕺</div>
+    <div class="deco-text">
+      <h2>Start Dancing Today</h2>
+      <p>500+ academies • 50+ cities • 25+ styles</p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePw() {
+  const pw  = document.getElementById('pw');
+  const ico = document.getElementById('eye-icon');
+  if (pw.type === 'password') { pw.type='text';     ico.className='fas fa-eye-slash'; }
+  else                         { pw.type='password'; ico.className='fas fa-eye';       }
+}
+
+// Password strength
+document.getElementById('pw').addEventListener('input', function() {
+  const v = this.value;
+  const s = document.getElementById('pw-strength');
+  let strength = 0;
+  if (v.length >= 6)               strength++;
+  if (/[A-Z]/.test(v))             strength++;
+  if (/[0-9]/.test(v))             strength++;
+  if (/[^A-Za-z0-9]/.test(v))      strength++;
+  const labels = ['','Weak','Fair','Good','Strong'];
+  const colors = ['','#e63946','#f4a261','#2a9d8f','#2dc653'];
+  s.innerHTML = v ? `<div style="display:flex;gap:4px;align-items:center;margin-top:4px">
+    ${[1,2,3,4].map(i=>`<div style="flex:1;height:4px;border-radius:4px;background:${i<=strength?colors[strength]:'#e0e0e0'}"></div>`).join('')}
+    <span style="font-size:11px;color:${colors[strength]};margin-left:4px">${labels[strength]}</span>
+  </div>` : '';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}{{ academy.name }} – Dance Verse{% endblock %}
+{% block content %}
+
+<div class="detail-page">
+
+  <!-- ── HERO BANNER ── -->
+  <div class="detail-banner">
+    <img src="{{ academy.image_url or 'https://images.unsplash.com/photo-1547153760-18fc86324498?w=1200' }}"
+         alt="{{ academy.name }}" class="banner-img"/>
+    <div class="banner-overlay">
+      <div class="banner-content">
+        <div class="banner-top">
+          {% if academy.is_verified %}
+            <span class="badge-v"><i class="fas fa-check-circle"></i> Verified Academy</span>
+          {% endif %}
+        </div>
+        <h1>{{ academy.name }}</h1>
+        <p><i class="fas fa-map-marker-alt"></i> {{ academy.address }}, {{ academy.city }}, {{ academy.state }}</p>
+        <div class="banner-stats">
+          <span><i class="fas fa-star"></i> {{ "%.1f"|format(academy.rating) }} Rating</span>
+          <span><i class="fas fa-users"></i> {{ academy.classes|length }} Classes</span>
+          <span><i class="fas fa-comments"></i> {{ reviews|length }} Reviews</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-body">
+
+    <!-- ── LEFT COLUMN ── -->
+    <div class="detail-left">
+
+      <!-- About -->
+      <div class="detail-card">
+        <h2><i class="fas fa-info-circle"></i> About</h2>
+        <p>{{ academy.description or "A wonderful dance academy offering a range of dance styles for all age groups and skill levels." }}</p>
+        <div class="contact-row">
+          {% if academy.phone %}
+            <a href="tel:{{ academy.phone }}" class="contact-btn phone">
+              <i class="fas fa-phone"></i> {{ academy.phone }}
+            </a>
+          {% endif %}
+          {% if academy.phone %}
+            <a href="https://wa.me/91{{ academy.phone }}" target="_blank" class="contact-btn whatsapp">
+              <i class="fab fa-whatsapp"></i> WhatsApp
+            </a>
+          {% endif %}
+          {% if academy.email %}
+            <a href="mailto:{{ academy.email }}" class="contact-btn email">
+              <i class="fas fa-envelope"></i> Email
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Classes Table -->
+      <div class="detail-card">
+        <h2><i class="fas fa-music"></i> Available Classes</h2>
+        {% if classes %}
+        <div class="class-table-wrap">
+          <table class="class-table">
+            <thead>
+              <tr>
+                <th>Style</th><th>Level</th><th>Timing</th>
+                <th>Monthly</th><th>Demo</th><th>Seats</th><th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in classes %}
+              <tr class="class-row">
+                <td><span class="style-badge">{{ c.style }}</span></td>
+                <td>{{ c.level }}</td>
+                <td class="timing-cell"><i class="fas fa-clock"></i> {{ c.timing }}</td>
+                <td class="fee-cell">₹{{ c.fee_monthly }}/mo</td>
+                <td class="fee-cell {% if c.fee_demo == 0 %}free-demo{% endif %}">
+                  {% if c.fee_demo == 0 %}FREE{% else %}₹{{ c.fee_demo }}{% endif %}
+                </td>
+                <td>
+                  <span class="seats {% if c.seats_left <= 3 %}seats-low{% endif %}">
+                    {{ c.seats_left }} left
+                  </span>
+                </td>
+                <td>
+                  {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('book', cid=c.id) }}" class="btn-book-sm">Book</a>
+                  {% else %}
+                    <a href="{{ url_for('login') }}" class="btn-book-sm">Login to Book</a>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="no-data">No classes listed yet.</p>
+        {% endif %}
+      </div>
+
+      <!-- Reviews -->
+      <div class="detail-card">
+        <h2><i class="fas fa-star"></i> Student Reviews</h2>
+
+        {% if current_user.is_authenticated %}
+        <form class="review-form" method="POST" action="{{ url_for('add_review', aid=academy.id) }}">
+          <p class="rf-label">Leave a Review</p>
+          <div class="star-picker" id="star-picker">
+            {% for i in range(1,6) %}
+              <i class="fas fa-star sp-star" data-val="{{ i }}"></i>
+            {% endfor %}
+          </div>
+          <input type="hidden" name="rating" id="rating-val" value="5"/>
+          <textarea name="comment" placeholder="Share your experience..." rows="3" required></textarea>
+          <button type="submit" class="btn-review-submit">Submit Review</button>
+        </form>
+        {% else %}
+        <p class="login-to-review">
+          <a href="{{ url_for('login') }}">Login</a> to leave a review.
+        </p>
+        {% endif %}
+
+        <div class="reviews-list">
+          {% for r in reviews %}
+          <div class="review-item">
+            <div class="ri-top">
+              <span class="ri-user"><i class="fas fa-user-circle"></i> {{ r.user.name }}</span>
+              <div class="ri-stars">
+                {% for i in range(5) %}
+                  <i class="fas fa-star {% if i < r.rating %}lit{% endif %}"></i>
+                {% endfor %}
+              </div>
+              <span class="ri-date">{{ r.created_at.strftime('%b %Y') }}</span>
+            </div>
+            <p class="ri-comment">{{ r.comment }}</p>
+          </div>
+          {% else %}
+          <p class="no-data">No reviews yet. Be the first!</p>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── RIGHT COLUMN: Map + Quick Info ── -->
+    <div class="detail-right">
+
+      <div class="detail-card map-card">
+        <h2><i class="fas fa-map-marked-alt"></i> Location</h2>
+        <div id="detail-map"></div>
+        <a href="https://www.google.com/maps/dir/?api=1&destination={{ academy.latitude }},{{ academy.longitude }}"
+           target="_blank" class="btn-directions">
+          <i class="fas fa-directions"></i> Get Directions
+        </a>
+      </div>
+
+      <div class="detail-card">
+        <h2><i class="fas fa-info"></i> Quick Info</h2>
+        <ul class="quick-info">
+          <li><i class="fas fa-map-pin"></i> <strong>City:</strong> {{ academy.city }}</li>
+          <li><i class="fas fa-map"></i> <strong>State:</strong> {{ academy.state }}</li>
+          <li><i class="fas fa-music"></i> <strong>Styles:</strong>
+            {{ classes|map(attribute='style')|list|join(', ') or 'N/A' }}
+          </li>
+          <li><i class="fas fa-star"></i> <strong>Rating:</strong> {{ "%.1f"|format(academy.rating) }}/5</li>
+          <li><i class="fas fa-comments"></i> <strong>Reviews:</strong> {{ reviews|length }}</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Detail Map (single academy) ─────────────────────────────────────────────
+const lat = {{ academy.latitude or 20.5937 }};
+const lng = {{ academy.longitude or 78.9629 }};
+
+const dmap = L.map('detail-map').setView([lat, lng], 14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap'
+}).addTo(dmap);
+
+const icon = L.divIcon({
+  className:'',
+  html:`<div style="background:#e63946;color:#fff;width:40px;height:40px;border-radius:50%;
+              display:flex;align-items:center;justify-content:center;font-size:20px;
+              box-shadow:0 3px 12px rgba(0,0,0,0.4);border:2px solid #fff;">💃</div>`,
+  iconSize:[40,40], iconAnchor:[20,20]
+});
+
+L.marker([lat, lng], {icon}).addTo(dmap)
+ .bindPopup('<strong>{{ academy.name }}</strong><br>{{ academy.city }}, {{ academy.state }}')
+ .openPopup();
+
+// ── Star Picker ─────────────────────────────────────────────────────────────
+const stars = document.querySelectorAll('.sp-star');
+const rval  = document.getElementById('rating-val');
+if (stars.length) {
+  stars.forEach((s,i) => {
+    s.onmouseenter = () => stars.forEach((x,j) => x.classList.toggle('lit', j<=i));
+    s.onclick      = () => { rval.value = i+1; };
+    s.onmouseleave = () => stars.forEach((x,j) => x.classList.toggle('lit', j < +(rval.value||5)));
+  });
+  // Set default 5 stars
+  stars.forEach(s => s.classList.add('lit'));
+}
+</script>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Book Class – Dance Verse{% endblock %}
+{% block content %}
+
+<div class="auth-page">
+  <div class="booking-card">
+    <div class="booking-header">
+      <div class="bh-icon">🎉</div>
+      <h1>Book Your Class</h1>
+      <p>You're one step away from dancing!</p>
+    </div>
+
+    <!-- Class Summary -->
+    <div class="class-summary">
+      <div class="cs-row">
+        <span class="cs-label"><i class="fas fa-building"></i> Academy</span>
+        <span class="cs-val">{{ academy.name }}</span>
+      </div>
+      <div class="cs-row">
+        <span class="cs-label"><i class="fas fa-map-marker-alt"></i> Location</span>
+        <span class="cs-val">{{ academy.city }}, {{ academy.state }}</span>
+      </div>
+      <div class="cs-row">
+        <span class="cs-label"><i class="fas fa-music"></i> Style</span>
+        <span class="cs-val">{{ cls.style }}</span>
+      </div>
+      <div class="cs-row">
+        <span class="cs-label"><i class="fas fa-signal"></i> Level</span>
+        <span class="cs-val">{{ cls.level }}</span>
+      </div>
+      <div class="cs-row">
+        <span class="cs-label"><i class="fas fa-clock"></i> Timing</span>
+        <span class="cs-val">{{ cls.timing }}</span>
+      </div>
+      <div class="cs-row">
+        <span class="cs-label"><i class="fas fa-user-tie"></i> Instructor</span>
+        <span class="cs-val">{{ cls.instructor }}</span>
+      </div>
+    </div>
+
+    <!-- Booking Form -->
+    <form method="POST" class="booking-form">
+      <div class="form-group">
+        <label>Choose Booking Type</label>
+        <div class="booking-type-select">
+          <label class="btype">
+            <input type="radio" name="type" value="demo" checked/>
+            <div class="btype-card">
+              <div class="btype-icon">🎯</div>
+              <div class="btype-info">
+                <strong>Demo Class</strong>
+                <span>₹{{ cls.fee_demo or 'FREE' }}</span>
+                <small>Try before you commit</small>
+              </div>
+            </div>
+          </label>
+          <label class="btype">
+            <input type="radio" name="type" value="full"/>
+            <div class="btype-card">
+              <div class="btype-icon">🏆</div>
+              <div class="btype-info">
+                <strong>Full Month</strong>
+                <span>₹{{ cls.fee_monthly }}/mo</span>
+                <small>Best value</small>
+              </div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="date"><i class="fas fa-calendar"></i> Preferred Start Date</label>
+        <input type="date" name="date" id="date" required
+               min="{{ '' }}" class="form-input"/>
+      </div>
+
+      <button type="submit" class="btn-confirm">
+        <i class="fas fa-check-circle"></i> Confirm Booking
+      </button>
+      <a href="{{ url_for('academy_detail', aid=academy.id) }}" class="btn-back">
+        ← Back to Academy
+      </a>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Set min date to today
+document.getElementById('date').min = new Date().toISOString().split('T')[0];
+
+// Booking type visual selection
+document.querySelectorAll('.btype input').forEach(radio => {
+  radio.addEventListener('change', () => {
+    document.querySelectorAll('.btype-card').forEach(c => c.classList.remove('selected'));
+    radio.nextElementSibling.classList.add('selected');
+  });
+});
+document.querySelector('.btype input[checked]').nextElementSibling.classList.add('selected');
+</script>
+{% endblock %}

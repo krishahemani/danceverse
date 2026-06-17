@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Find Dance Classes – Dance Verse{% endblock %}
+{% block content %}
+
+<div class="search-page">
+
+  <!-- ── LEFT PANEL: Filters + Results ── -->
+  <div class="search-left">
+    <div class="filter-bar">
+      <h2 class="filter-title"><i class="fas fa-sliders-h"></i> Filter Classes</h2>
+      <form id="filter-form" method="GET" action="{{ url_for('search') }}">
+        <div class="filter-group">
+          <label>State</label>
+          <select name="state" id="f-state" onchange="this.form.submit()">
+            <option value="">All States</option>
+            {% for s in states %}
+              <option value="{{ s }}" {% if s == sel_state %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>City</label>
+          <input type="text" name="city" id="f-city" placeholder="Type city name..."
+                 value="{{ sel_city }}" onchange="this.form.submit()"/>
+        </div>
+        <div class="filter-group">
+          <label>Dance Style</label>
+          <select name="style" id="f-style" onchange="this.form.submit()">
+            <option value="">Any Style</option>
+            {% for s in styles %}
+              <option value="{{ s }}" {% if s == sel_style %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="filter-group">
+  <label>Age Group</label>
+  <select name="age_group" id="f-age" onchange="this.form.submit()">
+    <option value="">All Ages</option>
+    {% for ag in age_groups %}
+      <option value="{{ ag }}" {% if ag == sel_age %}selected{% endif %}>{{ ag }}</option>
+    {% endfor %}
+  </select>
+</div>
+        <button type="submit" class="btn-filter">
+          <i class="fas fa-search"></i> Apply Filters
+        </button>
+        {% if sel_state or sel_city or sel_style %}
+          <a href="{{ url_for('search') }}" class="btn-clear">✕ Clear All</a>
+        {% endif %}
+      </form>
+
+      <!-- Style Quick Chips -->
+      <div class="style-chips-panel">
+        <p class="chip-head">Quick Pick:</p>
+        {% for s in ['Bharatnatyam','Hip Hop','Bollywood','Kathak','Salsa','Garba','Contemporary','Zumba','Freestyle','Folk Dance','Kuchipudi','Rabindra Nritya'] %}
+          <a href="{{ url_for('search', style=s) }}"
+             class="chip-sm {% if s == sel_style %}chip-active{% endif %}">{{ s }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Results List -->
+   <div class="results-header">
+  <span>{{ academies|length }} academy{% if academies|length != 1 %}s{% endif %} found</span>
+  {% if sel_state or sel_city or sel_style or sel_age %}
+    <span class="active-filters">
+      {% if sel_state %}<span class="af-tag">{{ sel_state }} ✕</span>{% endif %}
+      {% if sel_city  %}<span class="af-tag">{{ sel_city }} ✕</span>{% endif %}
+      {% if sel_style %}<span class="af-tag">{{ sel_style }} ✕</span>{% endif %}
+      {% if sel_age   %}<span class="af-tag">{{ sel_age }} ✕</span>{% endif %}
+    </span>
+  {% endif %}
+</div>
+
+    <div class="results-list">
+      {% for a in academies %}
+      <div class="rcard" onclick="window.location='{{ url_for('academy_detail', aid=a.id) }}'">
+        <img src="{{ a.image_url or 'https://images.unsplash.com/photo-1547153760-18fc86324498?w=300' }}"
+             alt="{{ a.name }}" class="rcard-img"/>
+        <div class="rcard-info">
+          <div class="rcard-top">
+            <h3>{{ a.name }}</h3>
+            {% if a.is_verified %}
+              <span class="badge-v-sm"><i class="fas fa-check-circle"></i> Verified</span>
+            {% endif %}
+          </div>
+          <p class="rcard-loc"><i class="fas fa-map-marker-alt"></i> {{ a.city }}, {{ a.state }}</p>
+          <div class="stars-sm">
+            {% for i in range(5) %}
+              <i class="fas fa-star {% if i < a.rating|int %}lit{% endif %}"></i>
+            {% endfor %}
+            <span>{{ "%.1f"|format(a.rating) }}</span>
+          </div>
+          <div class="rcard-styles">
+            {% for c in a.classes[:4] %}<span class="tag-sm">{{ c.style }}</span>{% endfor %}
+          </div>
+          <div class="rcard-fees">
+            {% if a.classes %}
+              <span class="fee-from">From ₹{{ a.classes|map(attribute='fee_monthly')|min }}/mo</span>
+            {% endif %}
+            <a href="{{ url_for('academy_detail', aid=a.id) }}" class="btn-sm-view">View →</a>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="no-results">
+        <div class="nr-icon">🔍</div>
+        <h3>No academies found</h3>
+        <p>Try a different city, state or dance style.</p>
+        <a href="{{ url_for('search') }}" class="btn-primary">Clear Filters</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ── RIGHT PANEL: MAP ── -->
+  <div class="search-right">
+    <div class="map-header">
+      <i class="fas fa-map-marked-alt"></i> Live Map
+      <span class="map-hint">Click a pin to see details</span>
+    </div>
+    <div id="map"></div>
+    <div class="map-legend">
+      <span class="ml-item"><span class="ml-dot verified"></span> Verified</span>
+      <span class="ml-item"><span class="ml-dot unverified"></span> Unverified</span>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Leaflet Map ─────────────────────────────────────────────────────────────
+const map = L.map('map').setView([20.5937, 78.9629], 5);  // India center
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap contributors',
+  maxZoom: 18,
+}).addTo(map);
+
+// Custom marker icons
+const verifiedIcon = L.divIcon({
+  className:'',
+  html:`<div style="background:#e63946;color:#fff;width:36px;height:36px;border-radius:50%;
+              display:flex;align-items:center;justify-content:center;font-size:18px;
+              box-shadow:0 3px 10px rgba(0,0,0,0.3);border:2px solid #fff;">💃</div>`,
+  iconSize:[36,36], iconAnchor:[18,18]
+});
+
+const unverifiedIcon = L.divIcon({
+  className:'',
+  html:`<div style="background:#457b9d;color:#fff;width:32px;height:32px;border-radius:50%;
+              display:flex;align-items:center;justify-content:center;font-size:16px;
+              box-shadow:0 3px 10px rgba(0,0,0,0.2);border:2px solid #fff;">🕺</div>`,
+  iconSize:[32,32], iconAnchor:[16,16]
+});
+
+// Fetch academies from API and add markers
+const params = new URLSearchParams({
+  state: '{{ sel_state }}',
+  city:  '{{ sel_city }}',
+  style: '{{ sel_style }}',
+  age_group: '{{ sel_age }}'
+});
+
+fetch('/api/academies?' + params.toString())
+  .then(r => r.json())
+  .then(data => {
+    const bounds = [];
+    data.forEach(a => {
+      if (!a.lat || !a.lng) return;
+      const icon   = a.verified ? verifiedIcon : unverifiedIcon;
+      const marker = L.marker([a.lat, a.lng], {icon}).addTo(map);
+      marker.bindPopup(`
+        <div style="min-width:180px;font-family:Outfit,sans-serif">
+          <strong style="font-size:14px;color:#1a1a2e">${a.name}</strong>
+          <div style="color:#666;font-size:12px;margin:4px 0">
+            <i class="fas fa-map-marker-alt" style="color:#e63946"></i>
+            ${a.city}, ${a.state}
+          </div>
+          <div style="color:#f4a261;font-size:12px">⭐ ${a.rating.toFixed(1)}</div>
+          <div style="margin-top:6px">
+            ${a.styles.slice(0,3).map(s=>`<span style="background:#f0f0f0;padding:2px 7px;border-radius:20px;font-size:11px;margin:2px;display:inline-block">${s}</span>`).join('')}
+          </div>
+          <a href="/academy/${a.id}" style="display:block;margin-top:8px;background:#e63946;color:#fff;
+             text-align:center;padding:5px;border-radius:6px;font-size:12px;text-decoration:none">
+            View Classes →
+          </a>
+        </div>
+      `);
+      bounds.push([a.lat, a.lng]);
+    });
+    if (bounds.length > 0) map.fitBounds(bounds, {padding:[40,40]});
+  });
+</script>
+{% endblock %}

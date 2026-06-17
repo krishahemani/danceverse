@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+{% block title %}Dance Verse – Find Dance Classes Near You{% endblock %}
+{% block content %}
+
+<!-- ══════════════ HERO ══════════════ -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="orb o1"></div>
+    <div class="orb o2"></div>
+    <div class="orb o3"></div>
+  </div>
+  <div class="sil s1">💃</div>
+  <div class="sil s2">🕺</div>
+  <div class="sil s3">💃</div>
+
+  <div class="hero-content">
+    <p class="eyebrow">🎵 India's Dance Class Finder</p>
+    <h1 class="hero-title">
+      <span class="ht1">Discover</span>
+      <span class="ht2">Your</span>
+      <span class="ht3">Rhythm</span>
+    </h1>
+    <p class="hero-sub">From Bharatnatyam to Hip Hop — find top dance academies in your city, compare fees, and book a demo class in minutes.</p>
+
+    <!-- SEARCH BAR -->
+    <form class="hero-search" action="{{ url_for('search') }}" method="GET">
+      <div class="hs-row">
+        <div class="hs-field">
+          <i class="fas fa-map-marker-alt"></i>
+          <select name="state" class="hs-input">
+            <option value="">Select State</option>
+            <option>Gujarat</option><option>Maharashtra</option><option>Delhi</option>
+            <option>Karnataka</option><option>Tamil Nadu</option><option>West Bengal</option>
+            <option>Rajasthan</option><option>Telangana</option><option>Punjab</option>
+            <option>Kerala</option><option>Uttar Pradesh</option><option>Madhya Pradesh</option>
+          </select>
+        </div>
+        <div class="hs-field">
+          <i class="fas fa-city"></i>
+          <input type="text" name="city" placeholder="Your city..." class="hs-input"/>
+        </div>
+        <div class="hs-field">
+          <i class="fas fa-music"></i>
+          <select name="style" class="hs-input">
+            <option value="">Any Style</option>
+            {% for s in styles %}<option>{{ s }}</option>{% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn-search">
+          <i class="fas fa-search"></i> Search
+        </button>
+      </div>
+    </form>
+
+    <div class="chips">
+      <span class="chip-label">Popular:</span>
+      {% for s in ['Bharatnatyam','Hip Hop','Bollywood','Kathak','Salsa','Garba','Zumba','Contemporary'] %}
+        <a href="{{ url_for('search', style=s) }}" class="chip">{{ s }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Scroll to explore</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ══════════════ STATS ══════════════ -->
+<section class="stats-bar">
+  <div class="stat"><span class="sn" data-target="500">0</span>+<br><small>Academies</small></div>
+  <div class="stat"><span class="sn" data-target="50">0</span>+<br><small>Cities</small></div>
+  <div class="stat"><span class="sn" data-target="25">0</span>+<br><small>Dance Styles</small></div>
+  <div class="stat"><span class="sn" data-target="12000">0</span>+<br><small>Students</small></div>
+</section>
+
+<!-- ══════════════ HOW IT WORKS ══════════════ -->
+<section class="section hiw">
+  <h2 class="sec-title">How Dance Verse Works</h2>
+  <p class="sec-sub">Four simple steps to your first class</p>
+  <div class="steps">
+    <div class="step reveal"><div class="step-ico">📍</div><h3>Choose Location</h3><p>Select your state & city to find nearby classes.</p></div>
+    <div class="step reveal"><div class="step-ico">💃</div><h3>Pick Your Style</h3><p>Filter by any dance genre — classical to street.</p></div>
+    <div class="step reveal"><div class="step-ico">🔍</div><h3>Compare & Decide</h3><p>Read reviews, watch videos, compare fees & timings.</p></div>
+    <div class="step reveal"><div class="step-ico">🎉</div><h3>Book a Demo</h3><p>Try before you commit. Book a demo class online.</p></div>
+  </div>
+</section>
+
+<!-- ══════════════ FEATURED ACADEMIES ══════════════ -->
+<section class="section featured">
+  <h2 class="sec-title">Featured Academies</h2>
+  <p class="sec-sub">Verified and loved by thousands of students across India</p>
+
+  <div class="academy-grid">
+    {% for a in academies %}
+    <div class="acard reveal">
+      <div class="acard-img-wrap">
+        <img src="{{ a.image_url or 'https://images.unsplash.com/photo-1508807526345-15e9b5f4eaff?w=600' }}"
+             alt="{{ a.name }}" loading="lazy"/>
+        {% if a.is_verified %}<span class="badge-v"><i class="fas fa-check-circle"></i> Verified</span>{% endif %}
+        <div class="acard-overlay">
+          <a href="{{ url_for('academy_detail', aid=a.id) }}" class="btn-card">View Classes</a>
+        </div>
+      </div>
+      <div class="acard-body">
+        <h3>{{ a.name }}</h3>
+        <p class="acard-loc"><i class="fas fa-map-marker-alt"></i> {{ a.city }}, {{ a.state }}</p>
+        <div class="stars">
+          {% for i in range(5) %}<i class="fas fa-star {% if i < a.rating|int %}lit{% endif %}"></i>{% endfor %}
+          <span>{{ "%.1f"|format(a.rating) }}</span>
+        </div>
+        <div class="tags">
+          {% for c in a.classes[:3] %}<span class="tag">{{ c.style }}</span>{% endfor %}
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <p style="color:#aaa;grid-column:1/-1;text-align:center;padding:40px">
+      No academies found. Run <code>python seed.py</code> to add sample data.
+    </p>
+    {% endfor %}
+  </div>
+
+  <div class="center-action">
+    <a href="{{ url_for('search') }}" class="btn-primary">View All Academies →</a>
+  </div>
+</section>
+
+<!-- ══════════════ QUIZ CTA ══════════════ -->
+<section class="section quiz-cta">
+  <div class="quiz-card">
+    <div class="qc-text">
+      <h2>Not sure which dance style suits you? 🤔</h2>
+      <p>Take our 60-second quiz and we'll match you with the perfect dance style and nearby classes.</p>
+      <button class="btn-primary" id="open-quiz">Take the Style Quiz →</button>
+    </div>
+    <div class="qc-emojis">
+      <span>💃</span><span>🕺</span><span>🥁</span><span>🎵</span>
+      <span>🎶</span><span>🎤</span><span>🎸</span><span>🎹</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ TESTIMONIALS ══════════════ -->
+<section class="section testi-section">
+  <h2 class="sec-title">What Dancers Say</h2>
+  <div class="testi-slider" id="tslider">
+    <div class="testi active">
+      <p>"Found an amazing Bharatnatyam academy 2 km from my home! The booking was incredibly smooth."</p>
+      <span>— Priya S., Ahmedabad</span>
+    </div>
+    <div class="testi">
+      <p>"Dance Verse helped me compare 5 academies side by side before picking the best one for my daughter."</p>
+      <span>— Ramesh K., Mumbai</span>
+    </div>
+    <div class="testi">
+      <p>"Booked a Salsa demo class in 2 minutes. Best discovery platform for dance lovers!"</p>
+      <span>— Anjali M., Bangalore</span>
+    </div>
+    <div class="testi">
+      <p>"The map feature is brilliant — I could see exactly how far each academy was from my office."</p>
+      <span>— Vikram T., Delhi</span>
+    </div>
+  </div>
+  <div class="testi-dots" id="testi-dots"></div>
+</section>
+
+<!-- ══════════════ QUIZ MODAL ══════════════ -->
+<div class="modal-bg" id="quiz-bg">
+  <div class="modal-box">
+    <button class="modal-x" id="close-quiz">×</button>
+    <h2 class="modal-title">🎯 Find Your Dance Style</h2>
+    <div id="quiz-wrap">
+      <div class="qstep active" data-step="1">
+        <p class="qq">How would you describe your energy?</p>
+        <div class="qopts">
+          <button class="qopt" data-val="classical">Graceful &amp; Expressive</button>
+          <button class="qopt" data-val="western">Bold &amp; Energetic</button>
+          <button class="qopt" data-val="folk">Joyful &amp; Cultural</button>
+        </div>
+      </div>
+      <div class="qstep" data-step="2">
+        <p class="qq">What music moves you?</p>
+        <div class="qopts">
+          <button class="qopt" data-val="bollywood">Bollywood &amp; Film Songs</button>
+          <button class="qopt" data-val="hiphop">Hip Hop &amp; R&amp;B</button>
+          <button class="qopt" data-val="classical">Classical Indian Music</button>
+          <button class="qopt" data-val="latin">Latin &amp; Salsa Beats</button>
+        </div>
+      </div>
+      <div class="qstep" data-step="3">
+        <p class="qq">Your main goal with dance?</p>
+        <div class="qopts">
+          <button class="qopt" data-val="fitness">Fitness &amp; Fun</button>
+          <button class="qopt" data-val="performance">Stage Performances</button>
+          <button class="qopt" data-val="culture">Cultural Connection</button>
+          <button class="qopt" data-val="social">Meet New People</button>
+        </div>
+      </div>
+      <div class="qresult" id="qresult">
+        <div class="qr-emoji">🎊</div>
+        <h3 id="qr-title"></h3>
+        <p id="qr-desc"></p>
+        <a id="qr-link" class="btn-primary">Find Classes →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Counter Animation ──────────────────────────────────────────
+const sn = document.querySelectorAll('.sn');
+const counter = new IntersectionObserver(entries => {
+  if (!entries[0].isIntersecting) return;
+  sn.forEach(el => {
+    const t = +el.dataset.target, step = t/80; let n=0;
+    const iv = setInterval(() => {
+      n += step;
+      if (n >= t) { el.textContent = t.toLocaleString(); clearInterval(iv); }
+      else el.textContent = Math.floor(n).toLocaleString();
+    }, 18);
+  });
+  counter.disconnect();
+});
+counter.observe(document.querySelector('.stats-bar'));
+
+// ── Testimonial Slider ─────────────────────────────────────────
+const items = document.querySelectorAll('.testi');
+const dots  = document.getElementById('testi-dots');
+let cur = 0;
+items.forEach((_,i) => {
+  const d = document.createElement('span');
+  d.className = 'dot' + (i===0?' on':'');
+  d.onclick = () => go(i);
+  dots.appendChild(d);
+});
+function go(n) {
+  items[cur].classList.remove('active');
+  dots.children[cur].classList.remove('on');
+  cur = n % items.length;
+  items[cur].classList.add('active');
+  dots.children[cur].classList.add('on');
+}
+setInterval(() => go(cur+1), 4000);
+
+// ── Style Quiz ─────────────────────────────────────────────────
+const bg = document.getElementById('quiz-bg');
+document.getElementById('open-quiz').onclick  = () => bg.classList.add('open');
+document.getElementById('close-quiz').onclick = () => { bg.classList.remove('open'); resetQuiz(); };
+
+const RESULTS = {
+  classical:  { title:'Bharatnatyam / Kathak',  desc:'Your grace and love for culture make classical Indian dance your perfect match!', style:'Bharatnatyam' },
+  bollywood:  { title:'Bollywood Dance',          desc:'Expressive, vibrant and full of life — Bollywood is calling your name!',           style:'Bollywood'    },
+  hiphop:     { title:'Hip Hop / Freestyle',      desc:'Bold energy meets creative freedom — Hip Hop is totally your scene!',              style:'Hip Hop'      },
+  latin:      { title:'Salsa / Latin Dance',      desc:'Passion, rhythm and connection — Salsa will set your soul on fire!',               style:'Salsa'        },
+  folk:       { title:'Garba / Folk Dance',        desc:'Vibrant, rooted and joyful — folk dance is your heartbeat!',                      style:'Garba'        },
+  fitness:    { title:'Zumba / Aerobics Dance',   desc:'Fun, energetic and a great workout — Zumba is made for you!',                      style:'Zumba'        },
+};
+
+let qstep = 1, qdata = {};
+document.querySelectorAll('.qopt').forEach(btn => {
+  btn.onclick = () => {
+    qdata['s'+qstep] = btn.dataset.val;
+    document.querySelector(`.qstep[data-step="${qstep}"]`).classList.remove('active');
+    qstep++;
+    const next = document.querySelector(`.qstep[data-step="${qstep}"]`);
+    if (next) next.classList.add('active');
+    else showResult();
+  };
+});
+
+function showResult() {
+  const key = Object.values(qdata).find(v => RESULTS[v]) || 'bollywood';
+  const r   = RESULTS[key] || RESULTS['bollywood'];
+  document.getElementById('qr-title').textContent = '🎉 Your Style: ' + r.title;
+  document.getElementById('qr-desc').textContent  = r.desc;
+  document.getElementById('qr-link').href         = '/search?style=' + encodeURIComponent(r.style);
+  document.getElementById('qresult').style.display = 'block';
+}
+function resetQuiz() {
+  qstep = 1; qdata = {};
+  document.querySelectorAll('.qstep').forEach(s=>s.classList.remove('active'));
+  document.querySelector('.qstep[data-step="1"]').classList.add('active');
+  document.getElementById('qresult').style.display = 'none';
+}
+</script>
+{% endblock %}

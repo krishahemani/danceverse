@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – Dance Verse{% endblock %}
+{% block content %}
+
+<div class="dash-page">
+  <!-- Sidebar -->
+  <aside class="dash-sidebar">
+    <div class="ds-avatar">
+      <div class="ds-av-circle">{{ current_user.name[0].upper() }}</div>
+      <h3>{{ current_user.name }}</h3>
+      <p>{{ current_user.email }}</p>
+    </div>
+    <nav class="ds-nav">
+      <a href="#bookings"   class="ds-link active"><i class="fas fa-calendar-check"></i> My Bookings</a>
+      <a href="{{ url_for('search') }}" class="ds-link"><i class="fas fa-search"></i> Find Classes</a>
+      <a href="{{ url_for('logout') }}" class="ds-link logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="dash-main">
+    <div class="dash-welcome">
+      <h1>Welcome back, {{ current_user.name.split()[0] }}! 🕺</h1>
+      <p>Here's your dance journey so far.</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="dash-stats">
+      <div class="ds-stat">
+        <div class="ds-stat-icon">📅</div>
+        <div>
+          <span class="ds-num">{{ bookings|length }}</span>
+          <span class="ds-lbl">Total Bookings</span>
+        </div>
+      </div>
+      <div class="ds-stat">
+        <div class="ds-stat-icon">✅</div>
+        <div>
+          <span class="ds-num">{{ bookings|selectattr('status','equalto','confirmed')|list|length }}</span>
+          <span class="ds-lbl">Confirmed</span>
+        </div>
+      </div>
+      <div class="ds-stat">
+        <div class="ds-stat-icon">💃</div>
+        <div>
+          <span class="ds-num">{{ bookings|map(attribute='dance_class')|map(attribute='style')|unique|list|length }}</span>
+          <span class="ds-lbl">Styles Explored</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bookings Table -->
+    <div id="bookings" class="dash-card">
+      <h2><i class="fas fa-calendar-check"></i> My Bookings</h2>
+
+      {% if bookings %}
+      <div class="bookings-table-wrap">
+        <table class="bookings-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Academy</th><th>Style</th><th>Type</th>
+              <th>Date</th><th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bookings %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>
+                <a href="{{ url_for('academy_detail', aid=b.academy_id) }}" class="bt-academy">
+                  {{ b.academy.name }}
+                </a>
+                <small>{{ b.academy.city }}</small>
+              </td>
+              <td><span class="tag-sm">{{ b.dance_class.style }}</span></td>
+              <td>
+                <span class="btype-badge {% if b.booking_type=='demo' %}demo{% else %}full{% endif %}">
+                  {{ b.booking_type|title }}
+                </span>
+              </td>
+              <td>{{ b.booking_date or '—' }}</td>
+              <td>
+                <span class="status-badge {{ b.status }}">
+                  <i class="fas fa-circle"></i> {{ b.status|title }}
+                </span>
+              </td>
+              <td>
+                <a href="{{ url_for('academy_detail', aid=b.academy_id) }}"
+                   class="btn-sm-view">View</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="es-icon">💃</div>
+        <h3>No bookings yet!</h3>
+        <p>Start your dance journey today.</p>
+        <a href="{{ url_for('search') }}" class="btn-primary">Find a Class →</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- CTA -->
+    <div class="dash-cta">
+      <p>Want to explore more styles?</p>
+      <a href="{{ url_for('search') }}" class="btn-primary">Browse All Academies →</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
